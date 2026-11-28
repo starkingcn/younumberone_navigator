@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light" />
+<title>有男不玩 · 导航中心</title>
+<style>
+  /* ============ 基础变量 ============ */
+  :root{
+    --bg:            #eef3fa;
+    --ink:           #0f2233;
+    --ink-2:         #33495e;
+    --muted:         #5d7186;
+    --faint:         #93a7ba;
+    --line:          rgba(15, 34, 51, .09);
+    --accent:        #1e7be0;
+    --accent-2:      #0fb9a5;
+    --radius:        20px;
+    --shadow-sm:     0 1px 2px rgba(16, 42, 72, .05);
+    --shadow-lg:     0 18px 40px -16px rgba(16, 42, 72, .28);
+  }
+
+  *, *::before, *::after{ box-sizing: border-box; }
+  html, body{ margin: 0; }
+
+  body{
+    min-height: 100vh;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB",
+                 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ============ 背景光斑 + 细网格 ============ */
+  .backdrop{
+    position: fixed; inset: 0; z-index: -1; overflow: hidden;
+    background:
+      radial-gradient(1200px 620px at 12% -12%, #dbe9ff 0%, transparent 62%),
+      radial-gradient(900px 520px at 88% -6%, #d6f3ee 0%, transparent 58%),
+      radial-gradient(900px 620px at 50% 112%, #e6ecfa 0%, transparent 62%),
+      var(--bg);
+  }
+  .backdrop::after{
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(15, 34, 51, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 34, 51, .035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 72%);
+            mask-image: radial-gradient(ellipse at 50% 0%, #000 0%, transparent 72%);
+  }
+
+  /* ============ 页面容器 ============ */
+  .shell{
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 56px 24px 48px;
+  }
+
+  /* ============ ① 主标题位 ============ */
+  .hero{ text-align: center; margin-bottom: 38px; }
+
+  .eyebrow{
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    font-size: 11px; font-weight: 650; letter-spacing: .18em;
+    text-transform: uppercase;
+    color: #43607d;
+  }
+  .eyebrow .dot{
+    display: block;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent-2);
+    box-shadow: 0 0 0 3px rgba(15, 185, 165, .16);
+    animation: pulse 2.6s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%, 100%{ box-shadow: 0 0 0 3px rgba(15, 185, 165, .16); }
+    50%     { box-shadow: 0 0 0 6px rgba(15, 185, 165, .05); }
+  }
+
+  .hero__title{
+    margin: 18px 0 0;
+    font-size: clamp(34px, 5.4vw, 58px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    background: linear-gradient(100deg, #0d2b45 0%, #1b5fa8 46%, #0fa8a0 100%);
+    -webkit-background-clip: text;
+            background-clip: text;
+    color: transparent;
+  }
+
+  .hero__sub{
+    margin: 14px auto 0;
+    max-width: 560px;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  .chips{
+    margin-top: 22px;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  }
+  .chip{
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 13px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .66);
+    border: 1px solid var(--line);
+    font-size: 12.5px;
+    color: #4a6b8a;
+    font-variant-numeric: tabular-nums;
+  }
+  .chip b{ font-weight: 700; color: var(--ink); }
+  .chip svg{ width: 13px; height: 13px; opacity: .7; }
+
+  /* ============ ② 三个导航格 ============ */
+  .section-head{
+    display: flex; align-items: baseline; justify-content: space-between;
+    gap: 14px; margin: 0 2px 14px;
+  }
+  .section-head h2{
+    margin: 0;
+    font-size: 13.5px; font-weight: 750; letter-spacing: .04em;
+    color: var(--ink-2);
+  }
+  .section-head h2 span{
+    margin-left: 6px;
+    font-size: 11px; font-weight: 650;
+    color: var(--accent);
+    background: rgba(30, 123, 224, .1);
+    padding: 2px 7px; border-radius: 6px;
+  }
+  .section-head p{
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--faint);
+  }
+
+  .cards{
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .card{
+    position: relative;
+    display: flex; align-items: center; gap: 15px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .94), rgba(255, 255, 255, .74));
+    border: 1px solid rgba(255, 255, 255, .9);
+    box-shadow: var(--shadow-sm), 0 12px 28px -14px rgba(16, 42, 72, .18);
+    -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+    transition: transform .28s cubic-bezier(.22, .7, .3, 1),
+                box-shadow .28s ease,
+                border-color .28s ease;
+  }
+  .card:hover{
+    transform: translateY(-4px);
+    border-color: rgba(30, 123, 224, .22);
+    box-shadow: var(--shadow-sm), var(--shadow-lg);
+  }
+  .card:focus-within{
+    border-color: rgba(30, 123, 224, .35);
+  }
+
+  /* 整卡点击层（真正的 <a>，支持新标签页打开 / 右键 / 键盘） */
+  .card__hit{
+    position: absolute; inset: 0; z-index: 1;
+    border-radius: inherit;
+  }
+  .card__hit:focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* ---- 小图展示位（静态，由你预先放置图片） ---- */
+  .thumb{
+    position: relative;
+    flex: 0 0 104px;
+    width: 104px; height: 104px;
+    display: grid; place-items: center;
+    border-radius: 16px;
+    border: 1px dashed rgba(30, 80, 140, .30);
+    background: linear-gradient(135deg, #fbfdff, #eaf2fd);
+    color: var(--c1, var(--accent));
+    overflow: hidden;
+    transition: border-color .28s ease, box-shadow .28s ease;
+  }
+
+  .thumb__img{
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity .3s ease, transform .45s cubic-bezier(.22, .7, .3, 1);
+  }
+  .card:hover .thumb__img{ transform: scale(1.04); }
+
+  .thumb__ph{
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    font-size: 10.5px; letter-spacing: .06em;
+    color: #7f97ad;
+    transition: opacity .25s ease;
+  }
+  .thumb__ph svg{ width: 22px; height: 22px; opacity: .65; }
+
+  /* 图片加载成功后：占位样式让位，边框转为实线 */
+  .thumb.has-img{
+    border-style: solid;
+    border-color: rgba(255, 255, 255, .9);
+    box-shadow: 0 6px 16px -10px rgba(16, 42, 72, .5);
+  }
+  .thumb.has-img .thumb__img{ opacity: 1; }
+  .thumb.has-img .thumb__ph{ opacity: 0; visibility: hidden; }
+
+  /* ---- 卡片文字区 ---- */
+  .card__body{
+    flex: 1; min-width: 0;
+    display: flex; flex-direction: column; gap: 5px;
+  }
+  .card__kicker{
+    font-size: 10px; font-weight: 700; letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #8fa5b9;
+  }
+  .card__title{
+    margin: 0;
+    display: flex; align-items: center; gap: 7px;
+    font-size: 16.5px; font-weight: 750; letter-spacing: -.01em;
+    color: var(--ink);
+  }
+  .card__title svg{
+    width: 13px; height: 13px;
+    color: var(--accent);
+    opacity: 0; transform: translateX(-3px);
+    transition: opacity .25s ease, transform .25s ease;
+  }
+  .card:hover .card__title svg{ opacity: 1; transform: translateX(0); }
+
+  .card__desc{
+    margin: 0;
+    font-size: 12.5px; line-height: 1.6;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .card__go{
+    margin-top: 3px;
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 700;
+    color: var(--accent);
+  }
+  .card__go span{ color: var(--faint); font-weight: 500; }
+  .card__go svg{ width: 12px; height: 12px; transition: transform .25s ease; }
+  .card:hover .card__go svg{ transform: translateX(3px); }
+
+  /* ============ ③ 下侧信息通知 ============ */
+  .notice{
+    margin-top: 26px;
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, .8);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm), 0 16px 36px -24px rgba(16, 42, 72, .3);
+    -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+    overflow: hidden;
+  }
+  .notice__head{
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--line);
+  }
+  .notice__title{
+    display: flex; align-items: center; gap: 9px;
+    font-size: 13px; font-weight: 750; letter-spacing: .02em;
+    color: var(--ink-2);
+  }
+  .notice__title i{
+    display: block;
+    width: 3px; height: 13px; border-radius: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  }
+  .notice__count{ font-size: 11.5px; color: var(--faint); }
+
+  .notice__list{
+    list-style: none;
+    margin: 0; padding: 6px 8px;
+  }
+  .notice__item{
+    display: flex; align-items: center; gap: 11px;
+    padding: 11px 12px;
+    border-radius: 12px;
+    font-size: 13px;
+    transition: background .2s ease;
+  }
+  .notice__item:hover{ background: rgba(30, 123, 224, .05); }
+
+  .tag{
+    flex: 0 0 auto;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+  }
+  .tag--info{ color: #1b6fce; background: rgba(27, 111, 206, .10); }
+  .tag--new{  color: #0b8f7f; background: rgba(15, 185, 165, .13); }
+  .tag--warn{ color: #b4661a; background: rgba(232, 150, 42, .15); }
+
+  .notice__text{
+    flex: 1; min-width: 0;
+    color: var(--ink-2);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .notice__text a{
+    color: inherit; text-decoration: none;
+  }
+  .notice__text a:hover{
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .notice__time{
+    flex: 0 0 auto;
+    font-size: 11.5px; color: var(--faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ============ 页脚 ============ */
+  .foot{
+    margin-top: 26px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px;
+    font-size: 11.5px;
+    color: var(--faint);
+  }
+  .foot__ok{ display: inline-flex; align-items: center; gap: 6px; }
+  .foot__ok i{
+    display: block;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #21b573;
+    box-shadow: 0 0 0 3px rgba(33, 181, 115, .16);
+  }
+
+  /* ============ 响应式 ============ */
+  @media (max-width: 900px){
+    .cards{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 620px){
+    .shell{ padding: 40px 18px 36px; }
+    .cards{ grid-template-columns: 1fr; }
+    .section-head p{ display: none; }
+    .card{ padding: 14px; }
+    .thumb{ flex-basis: 88px; width: 88px; height: 88px; }
+    .hero__sub{ font-size: 14px; }
+    .notice__time{ display: none; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+
+<main class="shell">
+
+  <!-- ================= ① 主标题位 ================= -->
+  <header class="hero">
+    <div class="eyebrow"><span class="dot"></span>UNumberOne Navigator</div>
+
+    <!-- 主标题 -->
+    <h1 class="hero__title">有男不玩 导航中心</h1>
+
+    <!-- 副标题 -->
+    <p class="hero__sub">
+      有男不玩，点燃大海！欢迎您，本导航旨在为大家提供去中心化社群的防迷路功能。
+    </p>
+
+    <div class="chips">
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <b id="clock">--:--:--</b>
+      </span>
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        入口 <b>3</b> 个
+      </span>
+      <span class="chip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5m0 14h16"/><path d="M8 15V9m4 6V6m4 9v-4"/></svg>
+        公开透明
+      </span>
+    </div>
+  </header>
+
+  <!-- ================= ② 三个重定向导航格 ================= -->
+  <div class="section-head">
+    <h2>快捷入口<span>3</span></h2>
+    <p>点击卡片前往对应站点</p>
+  </div>
+
+  <section class="cards" aria-label="导航入口">
+
+    <!--
+      小图说明：
+      <img class="thumb__img" src="..."> 的src为图片路径；
+      src 留空、文件不存在或加载失败时，会自动显示「小图展示位」占位样式。
+    -->
+
+    <!-- ===== 导航格 1 ===== -->
+    <article class="card" style="--c1:#4b8bf5">
+      <!-- 把 href 改成真实网址即可重定向 -->
+      <a class="card__hit" href="https://tieba.baidu.com/f?kw=%E6%9C%89%E7%94%B7%E4%B8%8D%E7%8E%A9ml" target="_blank" rel="noopener noreferrer" aria-label="前往 有男不玩ml吧"></a>
+
+      <div class="thumb">
+        <img class="thumb__img" src="https://tiebapic.baidu.com/forum/w%3D120%3Bh%3D120/sign=6dee670c4f24ab18e016e53505c18ef0/4e4a20a4462309f7afda2f38340e0cf3d7cad667.jpg?tbpicau=2026-12-09-05_4f7c98b873653e49e8cc00f5761e2fb8" alt="" loading="lazy" />
+        <span class="thumb__ph" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18M9 20V9"/></svg>
+          小图展示位
+        </span>
+      </div>
+
+      <div class="card__body">
+        <div class="card__kicker">Tieba</div>
+        <h3 class="card__title">有男不玩ml吧
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </h3>
+        <p class="card__desc">排雷、批判与理论的好去处，今天你又有什么超级发现呢~</p>
+        <div class="card__go"><span>tieba.baidu.com/有男不玩ml</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== 导航格 2 ===== -->
+    <article class="card" style="--c1:#12b5a4">
+      <a class="card__hit" href="https://pd.qq.com/g/ynbwmluno1" target="_blank" rel="noopener noreferrer" aria-label="前往 专属QQ频道"></a>
+
+      <div class="thumb">
+        <img class="thumb__img" src="https://tiebapic.baidu.com/forum/pic/item/5fb9be310a55b319f1f4527305a98226cffc1726.jpg?tbpicau=2026-12-10-05_715f198d1ce79f845e4a094d2f5e1406" alt="" loading="lazy" />
+        <span class="thumb__ph" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.2l1.8 2.2h8A2.5 2.5 0 0 1 21 9.7v7.8A2.5 2.5 0 0 1 18.5 20h-13A2.5 2.5 0 0 1 3 17.5z"/></svg>
+          小图展示位
+        </span>
+      </div>
+
+      <div class="card__body">
+        <div class="card__kicker">pd.qq</div>
+        <h3 class="card__title">专属QQ频道
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </h3>
+        <p class="card__desc">吧友们进行创作思路分享的圣地，偶尔也会打几场八角笼（</p>
+        <div class="card__go"><span>pd.qq.com/g/ynbwmluno1</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </div>
+      </div>
+    </article>
+
+    <!-- ===== 导航格 3 ===== -->
+    <article class="card" style="--c1:#e8962a">
+      <a class="card__hit" href="https://hfone1.cn/" target="_blank" rel="noopener noreferrer" aria-label="前往 海风文库"></a>
+
+      <div class="thumb">
+        <img class="thumb__img" src="https://hfone1-img-public.cn-nb2.rains3.com/theme-assets/haifeng-mark.png" alt="" loading="lazy" />
+        <span class="thumb__ph" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 19V5m0 14h16"/><path d="M8 16v-4m4 4V8m4 8v-6"/></svg>
+          小图展示位
+        </span>
+      </div>
+
+      <div class="card__body">
+        <div class="card__kicker">Hfone</div>
+        <h3 class="card__title">海风文库
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </h3>
+        <p class="card__desc">大文豪们炒菜的火锅店！快来加入吧，下一位主厨可能就是你！</p>
+        <div class="card__go"><span>hfone1.cn/</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+        </div>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- ================= ③ 下侧信息通知 ================= -->
+  <section class="notice" aria-label="信息通知">
+    <div class="notice__head">
+      <div class="notice__title"><i></i>信息通知</div>
+      <div class="notice__count">共 3 条 · 更新于 11 月 28 日</div>
+    </div>
+    <ul class="notice__list">
+      <li class="notice__item">
+        <span class="tag tag--new">计划</span>
+        <span class="notice__text"><a href="#">五年内可能进化为带有肥鱼桌宠的动态端，也可能是五个月内（绷</a></span>
+        <time class="notice__time" datetime="2026-11-28">11-28</time>
+      </li>
+      <li class="notice__item">
+        <span class="tag tag--warn">消息</span>
+        <span class="notice__text"><a href="#">uno星球最近没什么特别需要通知的消息呢......</a></span>
+        <time class="notice__time" datetime="2026-11-28">11-28</time>
+      </li>
+      <li class="notice__item">
+        <span class="tag tag--info">提示</span>
+        <span class="notice__text"><a href="#">页面已适配移动端，手机访问自动切为单列排布</a></span>
+        <time class="notice__time" datetime="2026-11-28">11-28</time>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ================= 页脚 ================= -->
+  <footer class="foot">
+    <span>© 2026 有男不玩 · 导航中心</span>
+    <span class="foot__ok"><i></i>更多服务正在路上</span>
+  </footer>
+
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 实时时钟 ---------- */
+  var clock = document.getElementById("clock");
+  function tick() {
+    var d = new Date();
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    clock.textContent = p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* ---------- 小图加载状态：成功则淡入展示，失败则回退到占位样式 ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll(".thumb"), function (thumb) {
+    var img = thumb.querySelector(".thumb__img");
+    if (!img) return;
+
+    function showImage() { thumb.classList.add("has-img"); }
+    function fallback() {
+      thumb.classList.remove("has-img");
+      img.remove();                 // 移除坏图，避免浏览器显示裂图图标
+    }
+
+    // 图片可能已经命中缓存，先判断一次
+    if (img.complete) {
+      if (img.naturalWidth > 0) showImage();
+      else fallback();
+      return;
+    }
+    img.addEventListener("load", showImage, { once: true });
+    img.addEventListener("error", fallback, { once: true });
+  });
+})();
+</script>
+</body>
+</html>
